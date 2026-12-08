@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Termodynamika</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success-bg: #dcfce7;
+            --success-border: #22c55e;
+            --success-text: #15803d;
+            --error-bg: #fee2e2;
+            --error-border: #ef4444;
+            --error-text: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            transition: border-color 0.3s ease;
+        }
+
+        .question-card.correct {
+            border: 2px solid var(--success-border);
+        }
+
+        .question-card.incorrect {
+            border: 2px solid var(--error-border);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .q-number {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .q-type {
+            font-size: 0.8rem;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            max-width: 350px;
+            padding: 10px 14px;
+            font-size: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .match-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+
+        .match-row span {
+            font-weight: 500;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .match-row select {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .explanation {
+            display: none;
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .question-card.correct .explanation {
+            display: block;
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border-left: 4px solid var(--success-border);
+        }
+
+        .question-card.incorrect .explanation {
+            display: block;
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            border-left: 4px solid var(--error-border);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        button {
+            padding: 14px 28px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #submit-btn {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        #submit-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #reset-btn {
+            background-color: #475569;
+            color: white;
+            display: none;
+        }
+
+        #reset-btn:hover {
+            background-color: #334155;
+        }
+
+        #result-panel {
+            display: none;
+            text-align: center;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        #result-panel h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .score-badge {
+            display: inline-block;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .disabled-inputs input, .disabled-inputs select {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Test wiedzy: Termodynamika</h1>
+        <p>Sprawdź swoją znajomość praw termodynamiki, przemian gazowych i bilansu cieplnego. Zestaw zawiera 10 pytań różnego typu.</p>
+    </header>
+
+    <div id="result-panel">
+        <h2>Twój wynik</h2>
+        <div class="score-badge" id="score-display">0 / 10</div>
+        <p id="score-message"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+        <button type="button" id="submit-btn">Sprawdź odpowiedzi</button>
+        <button type="button" id="reset-btn">Rozpocznij od nowa</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            id: 1,
+            type: "single",
+            typeLabel: "Jednokrotny wybór",
+            question: "Która zasada termodynamiki jest w istocie zasadą zachowania energii dla układów termodynamicznych?",
+            options: [
+                "Zerowa zasada termodynamiki",
+                "Pierwsza zasada termodynamiki",
+                "Druga zasada termodynamiki",
+                "Trzecia zasada termodynamiki"
+            ],
+            correct: 1,
+            explanation: "Pierwsza zasada termodynamiki (ΔU = Q + W) stwierdza, że zmiana energii wewnętrznej układu jest równa sumie ciepła dostarczonego do układu oraz pracy wykonanej nad układem."
+        },
+        {
+            id: 2,
+            type: "true_false",
+            typeLabel: "Prawda / Fałsz",
+            question: "W przemianie izotermicznej gazu doskonałego energia wewnętrzna gazu nie ulega zmianie (ΔU = 0).",
+            options: ["Prawda", "Fałsz"],
+            correct: 0,
+            explanation: "Prawda. Energia wewnętrzna gazu doskonałego zależy wyłącznie od jego temperatury bezwzględnej. Skoro w przemianie izotermicznej T = const, to ΔT = 0, a zatem ΔU = 0."
+        },
+        {
+            id: 3,
+            type: "multiple",
+            typeLabel: "Wielokrotny wybór",
+            question: "Zaznacz wszystkie przemiany, w których gaz doskonały NIE wymienia ciepła z otoczeniem lub nie wykonuje pracy objętościowej:",
+            options: [
+                "Przemiana izochoryczna (brak pracy objętościowej, W = 0)",
+                "Przemiana adiabatyczna (brak wymiany ciepła, Q = 0)",
+                "Przemiana izobaryczna (brak wymiany ciepła, Q = 0)",
+                "Przemiana izotermiczna (brak pracy objętościowej, W = 0)"
+            ],
+            correct: [0, 1],
+            explanation: "W przemianie izochorycznej objętość jest stała (ΔV = 0), więc gaz nie wykonuje pracy (W = 0). W przemianie adiabatycznej układ jest izolowany cieplnie, więc Q = 0."
+        },
+        {
+            id: 4,
+            type: "number",
+            typeLabel: "Obliczenia (wpisz liczbę)",
+            question: "Do gazu zamkniętego w szczelnym, sztywnym zbiorniku (V = const) dostarczono 450 J ciepła. O ile dżuli wzrosła jego energia wewnętrzna?",
+            correct: 450,
+            tolerance: 0,
+            placeholder: "Wpisz wynik w J...",
+            explanation: "Sztywny zbiornik oznacza przemianę izochoryczną (W = 0). Z I zasady termodynamiki: ΔU = Q + W = 450 J + 0 J = 450 J."
+        },
+        {
+            id: 5,
+            type: "single",
+            typeLabel: "Jednokrotny wybór",
+            question: "Jak brzmi jedna z równoważnych definicji II zasady termodynamiki (sformułowanie Clausiusa)?",
+            options: [
+                "Nie można osiągnąć temperatury zera bezwzględnego w skończonej liczbie kroków.",
+                "Ciepło nie może samorzutnie przepływać z ciała o temperaturze niższej do ciała o temperaturze wyższej.",
+                "Dwa ciała będące w równowadze termicznej z trzecim są w równowadze ze sobą.",
+                "Entropia układu izolowanego zawsze maleje podczas procesów samorzutnych."
+            ],
+            correct: 1,
+            explanation: "Sformułowanie Clausiusa mówi, że niemożliwy jest proces, którego jedynym rezultatem byłoby przekazanie ciepła od ciała chłodniejszego do cieplejszego."
+        },
+        {
+            id: 6,
+            type: "number",
+            typeLabel: "Obliczenia (wpisz liczbę)",
+            question: "Oblicz maksymalną teoretyczną sprawność (w procentach, %) silnika Carnota pracującego między źródłem ciepła o temperaturze 600 K a chłodnicą o temperaturze 300 K.",
+            correct: 50,
+            tolerance: 0.1,
+            placeholder: "Wpisz wartość w %...",
+            explanation: "Sprawność cyklu Carnota wynosi η = (1 - T_chłodnicy / T_grzejnika) · 100% = (1 - 300 / 600) · 100% = 0,5 · 100% = 50%."
+        },
+        {
+            id: 7,
+            type: "matching",
+            typeLabel: "Dopasowanie",
+            question: "Dopasuj nazwę przemiany gazowej do wielkości fizycznej, która pozostaje w niej stała:",
+            pairs: [
+                { left: "Przemiana izobaryczna", right: "Ciśnienie (p = const)" },
+                { left: "Przemiana izochoryczna", right: "Objętość (V = const)" },
+                { left: "Przemiana izotermiczna", right: "Temperatura (T = const)" },
+                { left: "Przemiana adiabatyczna", right: "Brak wymiany ciepła (Q = 0)" }
+            ],
+            explanation: "Izobara: p = const; Izochora: V = const; Izoterma: T = const; Adiabata: Q = 0 (p·V^κ = const)."
+        },
+        {
+            id: 8,
+            type: "text",
+            typeLabel: "Krótka odpowiedź",
+            question: "Jak nazywa się funkcja stanu będąca miarą nieuporządkowania układu termodynamicznego (oznaczana symbolem S)?",
+            correct: ["entropia", "entropią"],
+            placeholder: "Wpisz nazwę wielkości...",
+            explanation: "Tą wielkością jest entropia (S). W układach izolowanych entropia nigdy nie maleje (ΔS ≥ 0)."
+        },
+        {
+            id: 9,
+            type: "single",
+            typeLabel: "Jednokrotny wybór",
+            question: "Ile wynosi temperatura zera bezwzględnego (0 K) w skali Celsjusza?",
+            options: [
+                "-100 °C",
+                "-273,15 °C",
+                "-373,15 °C",
+                "0 °C"
+            ],
+            correct: 1,
+            explanation: "Zero bezwzględne (0 K) odpowiada temperaturze -273,15 °C. W tej temperaturze ustaje ruch cieplny cząsteczek (z dokładnością do energii punktu zerowego)."
+        },
+        {
+            id: 10,
+            type: "multiple",
+            typeLabel: "Wielokrotny wybór",
+            question: "Które z poniższych wielkości są funkcjami stanu układu termodynamicznego (zależą wyłącznie od stanu układu, a nie od drogi przemiany)?",
+            options: [
+                "Energia wewnętrzna (U)",
+                "Ciepło (Q)",
+                "Entropia (S)",
+                "Praca (W)"
+            ],
+            correct: [0, 2],
+            explanation: "Energia wewnętrzna (U) i entropia (S) to funkcje stanu. Ciepło (Q) oraz praca (W) to funkcje procesu – zależą od sposobu, w jaki układ przeszedł ze stanu początkowego do końcowego."
+        }
+    ];
+
+    const quizForm = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultPanel = document.getElementById("result-panel");
+    const scoreDisplay = document.getElementById("score-display");
+    const scoreMessage = document.getElementById("score-message");
+
+    function shuffleArray(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function renderQuiz() {
+        quizForm.innerHTML = "";
+        quizForm.classList.remove("disabled-inputs");
+        resultPanel.style.display = "none";
+        submitBtn.style.display = "inline-block";
+        resetBtn.style.display = "none";
+
+        questions.forEach((q, index) => {
+            const card = document.createElement("div");
+            card.className = "question-card";
+            card.id = `q-card-${q.id}`;
+
+            let inputHTML = "";
+
+            if (q.type === "single" || q.type === "true_false") {
+                inputHTML = `<ul class="options-list">`;
+                q.options.forEach((opt, optIdx) => {
+                    inputHTML += `
+                        <li>
+                            <label class="option-label">
+                                <input type="radio" name="q_${q.id}" value="${optIdx}">
+                                <span>${opt}</span>
+                            </label>
+                        </li>
+                    `;
+                });
+                inputHTML += `</ul>`;
+            } else if (q.type === "multiple") {
+                inputHTML = `<ul class="options-list">`;
+                q.options.forEach((opt, optIdx) => {
+                    inputHTML += `
+                        <li>
+                            <label class="option-label">
+                                <input type="checkbox" name="q_${q.id}" value="${optIdx}">
+                                <span>${opt}</span>
+                            </label>
+                        </li>
+                    `;
+                });
+                inputHTML += `</ul>`;
+            } else if (q.type === "number") {
+                inputHTML = `<input type="number" step="any" name="q_${q.id}" placeholder="${q.placeholder}">`;
+            } else if (q.type === "text") {
+                inputHTML = `<input type="text" name="q_${q.id}" placeholder="${q.placeholder}" autocomplete="off">`;
+            } else if (q.type === "matching") {
+                const rightOptions = shuffleArray(q.pairs.map(p => p.right));
+                q.pairs.forEach((pair, pairIdx) => {
+                    let selectOpts = `<option value="">-- Wybierz dopasowanie --</option>`;
+                    rightOptions.forEach(rOpt => {
+                        selectOpts += `<option value="${rOpt}">${rOpt}</option>`;
+                    });
+                    inputHTML += `
+                        <div class="match-row">
+                            <span>${pair.left}</span>
+                            <select name="q_${q.id}_pair_${pairIdx}">
+                                ${selectOpts}
+                            </select>
+                        </div>
+                    `;
+                });
+            }
+
+            card.innerHTML = `
+                <div class="question-header">
+                    <span class="q-number">Pytanie ${index + 1} z ${questions.length}</span>
+                    <span class="q-type">${q.typeLabel}</span>
+                </div>
+                <div class="question-text">${q.question}</div>
+                <div class="question-body">${inputHTML}</div>
+                <div class="explanation" id="exp-${q.id}"></div>
+            `;
+
+            quizForm.appendChild(card);
+        });
+    }
+
+    function evaluateQuiz() {
+        let score = 0;
+
+        questions.forEach(q => {
+            const card = document.getElementById(`q-card-${q.id}`);
+            const expBox = document.getElementById(`exp-${q.id}`);
+            let isCorrect = false;
+
+            if (q.type === "single" || q.type === "true_false") {
+                const selected = quizForm.querySelector(`input[name="q_${q.id}"]:checked`);
+                if (selected && parseInt(selected.value, 10) === q.correct) {
+                    isCorrect = true;
+                }
+            } else if (q.type === "multiple") {
+                const checked = Array.from(quizForm.querySelectorAll(`input[name="q_${q.id}"]:checked`))
+                    .map(el => parseInt(el.value, 10))
+                    .sort((a, b) => a - b);
+                const expected = [...q.correct].sort((a, b) => a - b);
+                if (checked.length === expected.length && checked.every((val, idx) => val === expected[idx])) {
+                    isCorrect = true;
+                }
+            } else if (q.type === "number") {
+                const input = quizForm.querySelector(`input[name="q_${q.id}"]`);
+                const val = parseFloat(input.value.replace(",", "."));
+                if (!isNaN(val) && Math.abs(val - q.correct) <= q.tolerance) {
+                    isCorrect = true;
+                }
+            } else if (q.type === "text") {
+                const input = quizForm.querySelector(`input[name="q_${q.id}"]`);
+                const val = input.value.trim().toLowerCase();
+                if (q.correct.includes(val)) {
+                    isCorrect = true;
+                }
+            } else if (q.type === "matching") {
+                let allPairsCorrect = true;
+                q.pairs.forEach((pair, pairIdx) => {
+                    const select = quizForm.querySelector(`select[name="q_${q.id}_pair_${pairIdx}"]`);
+                    if (!select || select.value !== pair.right) {
+                        allPairsCorrect = false;
+                    }
+                });
+                isCorrect = allPairsCorrect;
+            }
+
+            card.classList.remove("correct", "incorrect");
+            if (isCorrect) {
+                score++;
+                card.classList.add("correct");
+                expBox.innerHTML = `<strong>✔ Poprawna odpowiedź!</strong><br>${q.explanation}`;
+            } else {
+                card.classList.add("incorrect");
+                expBox.innerHTML = `<strong>✘ Błędna odpowiedź.</strong><br>${q.explanation}`;
+            }
+        });
+
+        const percentage = Math.round((score / questions.length) * 100);
+        scoreDisplay.textContent = `${score} / ${questions.length} (${percentage}%)`;
+
+        if (percentage === 100) {
+            scoreMessage.textContent = "Perfekcyjny wynik! Doskonale opanowałeś termodynamikę.";
+        } else if (percentage >= 70) {
+            scoreMessage.textContent = "Bardzo dobry wynik! Masz solidne podstawy z termodynamiki.";
+        } else if (percentage >= 50) {
+            scoreMessage.textContent = "Nieźle, test zaliczony, ale warto powtórzyć kilka zagadnień.";
+        } else {
+            scoreMessage.textContent = "Warto odświeżyć wiadomości i spróbować ponownie.";
+        }
+
+        quizForm.classList.add("disabled-inputs");
+        resultPanel.style.display = "block";
+        submitBtn.style.display = "none";
+        resetBtn.style.display = "inline-block";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    submitBtn.addEventListener("click", evaluateQuiz);
+    resetBtn.addEventListener("click", () => {
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+</script>
+
+</body>
+</html>
